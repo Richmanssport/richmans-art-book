@@ -39,14 +39,15 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .viewport{position:relative;width:calc(var(--pw) * 2);height:var(--ph)}
 .mobile .viewport{width:var(--pw);overflow:visible}
 .book{position:absolute;left:0;top:0;width:calc(var(--pw) * 2);height:var(--ph);
-  transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1)}
+  perspective:2600px;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1)}
 .book::before{content:"";position:absolute;left:4%;right:4%;bottom:-26px;height:30px;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px);transform:translateZ(-1px)}
 .sheet{position:absolute;left:var(--pw);top:0;width:var(--pw);height:var(--ph);transform-origin:left center;
   transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1)}
-.sheet.flipped{transform:rotateY(-180deg)}
-.sheet.peek:not(.flipped){transform:rotateY(-9deg)}
-.sheet.flipped.peek{transform:rotateY(-171deg)}
+.sheet{transform:rotateY(var(--r,0deg))}
+.sheet.flipped{--r:-180deg}
+.sheet.peek:not(.flipped){--r:-9deg}
+.sheet.flipped.peek{--r:-171deg}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
   background:var(--paper);color:var(--ink)}
 .face.back{transform:rotateY(180deg)}
@@ -230,7 +231,6 @@ function intro(){
       <div><span>Pieces</span><span>${N}</span></div>
       <div><span>Size</span><span>24 &times; 36 in</span></div>
       <div><span>Paper</span><span>Enhanced matte</span></div>
-      <div><span>Framed</span><span>Black wood, ready to hang</span></div>
     </div>
     <div class="foot mono"><span>The Art Book</span><span>01</span></div></div>`;
 }
@@ -246,15 +246,13 @@ function artPage(a,i){
 }
 function detailPage(a,i){
   const views = [];
-  if (a.framed) views.push(`<button data-lb="${i}" data-view="framed"><div class="ph"><img src="${a.framed}" alt="${esc(a.t)} framed" loading="lazy" decoding="async"></div><span class="mono">Framed</span></button>`);
+  if (a.framed) views.push(`<button data-lb="${i}" data-view="framed"><div class="ph"><img src="${a.framed}" alt="${esc(a.t)} golf art" loading="lazy" decoding="async"></div><span class="mono">Styled</span></button>`);
   if (a.room) views.push(`<button data-lb="${i}" data-view="room"><div class="ph"><img class="cover-fit" src="${a.room}" alt="${esc(a.t)} on the wall" loading="lazy" decoding="async"></div><span class="mono">On the wall</span></button>`);
   return `<div class="pg detail"><div class="mono eyebrow">No. ${pad(i+1)} / ${pad(N)}</div>
     <h2 class="anton">${esc(a.t)}</h2>
     <div class="specs mono">
       <div><span>Size</span><span>${a.size.replace(' x ',' &times; ')} in</span></div>
-      <div><span>Formats</span><span>${a.frame ? 'Print or framed' : 'Print'}</span></div>
       <div><span>Paper</span><span>Enhanced matte</span></div>
-      ${a.frame ? '<div><span>Frame</span><span>Black wood, ready to hang</span></div>' : ''}
     </div>
     <div class="views">${views.join('')}</div>
     <div class="foot mono"><span>richmanssport.com</span><span>${pad(3+2*i+1)}</span></div></div>`;
@@ -319,7 +317,7 @@ function layout(){
 }
 
 function zs(){
-  sheets.forEach((s,k)=>{ s.style.zIndex = k < f ? k+1 : S*2 - k; });
+  sheets.forEach((s,k)=>{ if (s.classList.contains('turning')) return; const z = k < f ? k+1 : S*2 - k; s.style.zIndex = z; });
 }
 function render(instant){
   if (instant){ book.style.transition='none'; sheets.forEach(s=>s.style.transition='none'); }
@@ -458,7 +456,7 @@ const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg
 function openLb(i, view){
   const a = ART[i];
   const views = [['print','Print',a.print]];
-  if (a.framed) views.push(['framed','Framed',a.framed]);
+  if (a.framed) views.push(['framed','Styled',a.framed]);
   if (a.room) views.push(['room','On the wall',a.room]);
   document.getElementById('lbTitle').textContent = `No. ${pad(i+1)}  ${a.t}`;
   const tabs = document.getElementById('lbTabs');

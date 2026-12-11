@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Richmans Sport | The Art Book</title>
+<meta name="description" content="Golf wall art from Richmans Sport. Flip through the full collection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pw:420px; --ph:600px;
+  --paper:#f6f4ef; --ink:#111; --mute:#6d6a64; --rule:#d9d5cc;
+  --dur:900ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;color:#fff;overflow:hidden;
+  font-family:"Space Mono",ui-monospace,Menlo,monospace;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;-webkit-user-drag:none;user-select:none}
+
+/* ---------- top + bottom bars ---------- */
+.bar{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;z-index:50;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#bdbab3}
+.top{top:0}
+.top .logo{height:26px;opacity:.95}
+.top .actions{display:flex;gap:8px}
+.pill{border:1px solid #3a3a3a;border-radius:999px;padding:8px 14px;font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:#e9e6df;transition:border-color .2s,background .2s}
+.pill:hover{border-color:#8a8a8a;background:#1a1a1a}
+.bottom{bottom:0;justify-content:center;gap:18px}
+.bottom .now{min-width:260px;text-align:center;color:#e9e6df}
+.bottom .now b{font-weight:400;color:#8b8780;margin-right:10px}
+.progress{position:fixed;left:0;bottom:0;height:2px;background:#e9e6df;width:0;z-index:51;transition:width .5s ease}
+
+/* ---------- stage + book ---------- */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;perspective:2600px}
+.viewport{position:relative;width:calc(var(--pw) * 2);height:var(--ph)}
+.mobile .viewport{width:var(--pw);overflow:visible}
+.book{position:absolute;left:0;top:0;width:calc(var(--pw) * 2);height:var(--ph);
+  transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1)}
+.book::before{content:"";position:absolute;left:4%;right:4%;bottom:-26px;height:30px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(6px);transform:translateZ(-1px)}
+.sheet{position:absolute;left:var(--pw);top:0;width:var(--pw);height:var(--ph);transform-origin:left center;
+  transform-style:preserve-3d;transition:transform var(--dur) cubic-bezier(.45,.05,.25,1)}
+.sheet.flipped{transform:rotateY(-180deg)}
+.sheet.peek:not(.flipped){transform:rotateY(-9deg)}
+.sheet.flipped.peek{transform:rotateY(-171deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+  background:var(--paper);color:var(--ink)}
+.face.back{transform:rotateY(180deg)}
+.sheet:not(.flipped) .face.back,.sheet.flipped .face.front{pointer-events:none}
+/* spine shading */
+.face::before{content:"";position:absolute;top:0;bottom:0;width:14%;pointer-events:none;z-index:5}
+.face.front::before{left:0;background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 40%,transparent)}
+.face.back::before{right:0;background:linear-gradient(270deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 40%,transparent)}
+/* turning light */
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%)}
+.face.back::after{background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%)}
+.sheet.turning .face::after{animation:shade var(--dur) ease}
+@keyframes shade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.face.dark{background:radial-gradient(120% 90% at 50% 35%,#222 0%,#141414 60%,#0f0f0f 100%);color:#fff}
+.face.dark .pg::after{content:"";position:absolute;inset:4.5%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.face.dark::before{opacity:.0}
+
+/* ---------- page contents ---------- */
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;padding:7% 8% 6%}
+.mono{font-size:calc(var(--pw) * .024);letter-spacing:.2em;text-transform:uppercase}
+.anton{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.01em}
+.foot{margin-top:auto;padding-top:4%;display:flex;justify-content:space-between;color:var(--mute)}
+.dark .foot{color:#77736c}
+
+/* cover */
+.cover{align-items:center;justify-content:center;text-align:center;gap:calc(var(--ph) * .03)}
+.cover .script{width:74%;margin-top:-4%}
+.cover .tag{color:#cfcbc3}
+.cover .rule{width:34px;height:1px;background:#555}
+.cover .count{position:absolute;bottom:6%;left:0;right:0;color:#7b776f}
+.cover .hint{position:absolute;bottom:11%;left:0;right:0;color:#e9e6df;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(6px);opacity:1}}
+
+/* intro */
+.intro h1{font-size:calc(var(--pw) * .135);margin-top:8%}
+.intro p{font-family:"Space Mono",monospace;font-size:calc(var(--pw) * .029);line-height:1.75;color:#3b3934;margin-top:9%;max-width:92%}
+.intro .specs{margin-top:9%;border-top:1px solid var(--rule)}
+.intro .specs div{display:flex;justify-content:space-between;padding:3.2% 0;border-bottom:1px solid var(--rule)}
+.intro .specs span:first-child{color:var(--mute)}
+
+/* contents */
+.toc h2{font-size:calc(var(--pw) * .07);margin:2% 0 5%}
+.toc .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2.2% 2.6%;align-content:start}
+.toc .grid button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mute)}
+.toc .grid .th{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center}
+.toc .grid img{max-width:100%;max-height:100%;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s}
+.toc .grid button:hover img{transform:translateY(-3px)}
+.toc .grid small{font-size:calc(var(--pw) * .018);letter-spacing:.12em}
+
+/* art page (left) */
+.art{align-items:center;justify-content:center;padding:9% 10% 8%}
+.art .frame{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.art .frame img{max-width:100%;max-height:100%;cursor:zoom-in;
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 24px rgba(0,0,0,.22),0 30px 60px rgba(0,0,0,.12);transition:transform .35s ease}
+.art .frame img:hover{transform:scale(1.015)}
+.art .num{position:absolute;left:8%;bottom:5%;color:var(--mute)}
+.art .zoom{position:absolute;right:13%;bottom:5%;color:var(--mute)}
+
+/* detail page (right) */
+.detail .eyebrow{color:var(--mute)}
+.detail h2{font-size:calc(var(--pw) * .118);margin-top:5%;word-break:break-word}
+.detail .specs{margin-top:7%;border-top:1px solid var(--rule)}
+.detail .specs div{display:flex;justify-content:space-between;gap:12px;padding:2.6% 0;border-bottom:1px solid var(--rule)}
+.detail .specs span:first-child{color:var(--mute)}
+.detail .specs span:last-child{text-align:right}
+.detail .views{display:flex;gap:5%;margin-top:7%;flex:1;min-height:0}
+.detail .views button{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;color:var(--mute);text-align:left}
+.detail .views .ph{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}
+.detail .views img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .35s}
+.detail .views img.cover-fit{width:100%;height:100%;object-fit:cover}
+.detail .views button:hover img{transform:scale(1.03)}
+
+/* contact + wall + back */
+.contact h2{font-size:calc(var(--pw) * .15);margin-top:10%}
+.contact p{font-size:calc(var(--pw) * .029);line-height:1.75;color:#3b3934;margin-top:8%;max-width:90%}
+.contact .lines{margin-top:10%;border-top:1px solid var(--rule)}
+.contact .lines a,.contact .lines div{display:flex;justify-content:space-between;padding:3.4% 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.contact .lines span:first-child{color:var(--mute)}
+.wall{padding:7%}
+.wall .grid{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:2.6%;align-content:center}
+.wall .grid img{width:100%;aspect-ratio:2/3;object-fit:contain;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.backc{align-items:center;justify-content:center;text-align:center;gap:calc(var(--ph) * .03)}
+.backc .script{width:58%}
+.backc .site{position:absolute;bottom:6%;left:0;right:0;color:#7b776f}
+
+/* ---------- side arrows ---------- */
+.nav{position:fixed;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;
+  border:1px solid #333;display:flex;align-items:center;justify-content:center;z-index:40;color:#e9e6df;
+  transition:opacity .25s,border-color .2s,background .2s}
+.nav:hover{border-color:#888;background:#161616}
+.nav svg{width:18px;height:18px}
+.nav.prev{left:22px}.nav.next{right:22px}
+.nav[disabled]{opacity:0;pointer-events:none}
+
+/* ---------- lightbox ---------- */
+.lb{position:fixed;inset:0;background:rgba(8,8,8,.96);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 90px}
+.lb.on{display:flex}
+.lb .big{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.lb .big img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb .title{position:absolute;top:22px;left:0;right:0;text-align:center;color:#e9e6df;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.lb .tabs{position:absolute;bottom:26px;display:flex;gap:8px}
+.lb .tabs .pill.on{background:#e9e6df;color:#111;border-color:#e9e6df}
+.lb .x{position:absolute;top:14px;right:18px;font-size:11px}
+
+/* ---------- contents overlay (mobile + quick jump) ---------- */
+.ov{position:fixed;inset:0;background:#0b0b0b;z-index:90;display:none;overflow:auto;padding:80px 22px 40px}
+.ov.on{display:block}
+.ov h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;text-transform:uppercase;margin-bottom:22px;color:#f2efe8}
+.ov .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px}
+.ov .grid button{display:flex;flex-direction:column;gap:8px;text-align:left;color:#bdbab3;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.ov .grid .th{aspect-ratio:2/3;display:flex;align-items:flex-end}
+.ov .grid img{max-width:100%;max-height:100%;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.ov .x{position:fixed;top:14px;right:18px}
+
+/* ---------- mobile ---------- */
+.mobile .nav{display:none}
+.mobile .bar{padding:12px 14px}
+.mobile .top .logo{height:20px}
+.mobile .bottom .now{min-width:0;font-size:10px}
+.mobile .hint-swipe{display:block}
+.hint-swipe{display:none;position:fixed;bottom:44px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.2em;color:#77736c;text-transform:uppercase;z-index:30}
+
+@media (prefers-reduced-motion:reduce){:root{--dur:1ms}.cover .hint{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar top">
+  <img class="logo" src="img/logo-script-white.png" alt="Richmans">
+  <div class="actions">
+    <button class="pill" id="btnToc">All pieces</button>
+    <button class="pill" id="btnFs">Full screen</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="viewport" id="viewport">
+    <div class="book" id="book"></div>
+  </div>
+</div>
+
+<button class="nav prev" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="nav next" id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button>
+
+<div class="bar bottom"><div class="now" id="now"></div></div>
+<div class="hint-swipe" id="hintSwipe">Swipe to turn the page</div>
+<div class="progress" id="progress"></div>
+
+<div class="lb" id="lb">
+  <div class="title" id="lbTitle"></div>
+  <button class="pill x" id="lbX">Close</button>
+  <div class="big"><img id="lbImg" alt=""></div>
+  <div class="tabs" id="lbTabs"></div>
+</div>
+
+<div class="ov" id="ov">
+  <button class="pill x" id="ovX">Close</button>
+  <h3>The collection</h3>
+  <div class="grid" id="ovGrid"></div>
+</div>
+
+<script>
+const ART = [{"h": "mood", "t": "Mood", "size": "24 x 36", "frame": true, "print": "img/mood-print.jpg", "land": false, "framed": "img/mood-framed.jpg", "room": "img/mood-room.jpg"}, {"h": "poster", "t": "The Kid", "size": "24 x 36", "frame": true, "print": "img/poster-print.jpg", "land": false, "framed": "img/poster-framed.jpg", "room": "img/poster-room.jpg"}, {"h": "poster-1", "t": "Mental Game", "size": "24 x 36", "frame": true, "print": "img/poster-1-print.jpg", "land": false, "framed": "img/poster-1-framed.jpg", "room": "img/poster-1-room.jpg"}, {"h": "graffiti-golf", "t": "Graffiti Golf", "size": "24 x 36", "frame": true, "print": "img/graffiti-golf-print.jpg", "land": false, "framed": "img/graffiti-golf-framed.jpg", "room": "img/graffiti-golf-room.jpg"}, {"h": "graffiti-golf-vol-2", "t": "Graffiti Golf Vol. 2", "size": "24 x 36", "frame": true, "print": "img/graffiti-golf-vol-2-print.jpg", "land": false, "framed": "img/graffiti-golf-vol-2-framed.jpg", "room": null}, {"h": "tts", "t": "TTS", "size": "24 x 36", "frame": true, "print": "img/tts-print.jpg", "land": false, "framed": "img/tts-framed.jpg", "room": "img/tts-room.jpg"}, {"h": "grass", "t": "GRASS", "size": "24 x 36", "frame": true, "print": "img/grass-print.jpg", "land": false, "framed": "img/grass-framed.jpg", "room": null}, {"h": "blue", "t": "BLUE", "size": "24 x 36", "frame": true, "print": "img/blue-print.jpg", "land": false, "framed": "img/blue-framed.jpg", "room": "img/blue-room.jpg"}, {"h": "unwind", "t": "Unwind", "size": "24 x 36", "frame": true, "print": "img/unwind-print.jpg", "land": false, "framed": "img/unwind-framed.jpg", "room": "img/unwind-room.jpg"}, {"h": "extended-release", "t": "Extended Release", "size": "24 x 36", "frame": true, "print": "img/extended-release-print.jpg", "land": false, "framed": "img/extended-release-framed.jpg", "room": "img/extended-release-room.jpg"}, {"h": "triple-scoop", "t": "Triple Scoop", "size": "24 x 36", "frame": true, "print": "img/triple-scoop-print.jpg", "land": false, "framed": "img/triple-scoop-framed.jpg", "room": null}, {"h": "18mg", "t": "18mg", "size": "24 x 36", "frame": true, "print": "img/18mg-print.jpg", "land": false, "framed": "img/18mg-framed.jpg", "room": null}, {"h": "melted", "t": "Melted", "size": "24 x 36", "frame": true, "print": "img/melted-print.jpg", "land": false, "framed": "img/melted-framed.jpg", "room": "img/melted-room.jpg"}, {"h": "pop-golf", "t": "Pop Golf", "size": "24 x 36", "frame": true, "print": "img/pop-golf-print.jpg", "land": false, "framed": "img/pop-golf-framed.jpg", "room": null}, {"h": "floral", "t": "Floral", "size": "24 x 36", "frame": true, "print": "img/floral-print.jpg", "land": false, "framed": "img/floral-framed.jpg", "room": "img/floral-room.jpg"}, {"h": "smiley", "t": "SMILEY", "size": "24 x 36", "frame": true, "print": "img/smiley-print.jpg", "land": true, "framed": "img/smiley-framed.jpg", "room": "img/smiley-room.jpg"}, {"h": "quotes", "t": "Quotes", "size": "24 x 36", "frame": true, "print": "img/quotes-print.jpg", "land": false, "framed": "img/quotes-framed.jpg", "room": null}, {"h": "manga", "t": "MANGA", "size": "24 x 36", "frame": false, "print": "img/manga-print.jpg", "land": false, "framed": "img/manga-framed.jpg", "room": null}, {"h": "the-cart", "t": "The Cart", "size": "24 x 36", "frame": true, "print": "img/the-cart-print.jpg", "land": false, "framed": "img/the-cart-framed.jpg", "room": "img/the-cart-room.jpg"}, {"h": "the-green", "t": "The Green", "size": "24 x 36", "frame": true, "print": "img/the-green-print.jpg", "land": false, "framed": "img/the-green-framed.jpg", "room": "img/the-green-room.jpg"}, {"h": "azaleas", "t": "Azaleas", "size": "24 x 36", "frame": true, "print": "img/azaleas-print.jpg", "land": false, "framed": "img/azaleas-framed.jpg", "room": null}, {"h": "drip", "t": "Drip", "size": "24 x 36", "frame": true, "print": "img/drip-print.jpg", "land": false, "framed": "img/drip-framed.jpg", "room": null}, {"h": "the-lineup", "t": "The Lineup", "size": "24 x 36", "frame": true, "print": "img/the-lineup-print.jpg", "land": false, "framed": "img/the-lineup-framed.jpg", "room": null}, {"h": "oil-painting", "t": "SUNSET", "size": "24 x 36", "frame": true, "print": "img/oil-painting-print.jpg", "land": true, "framed": "img/oil-painting-framed.jpg", "room": null}, {"h": "tempo", "t": "TEMPO", "size": "24 x 36", "frame": true, "print": "img/tempo-print.jpg", "land": false, "framed": "img/tempo-framed.jpg", "room": null}, {"h": "follow-through", "t": "Follow Through", "size": "24 x 36", "frame": true, "print": "img/follow-through-print.jpg", "land": false, "framed": "img/follow-through-framed.jpg", "room": null}, {"h": "sales-golf-1", "t": "Sales & Golf.", "size": "24 x 36", "frame": true, "print": "img/sales-golf-1-print.jpg", "land": false, "framed": "img/sales-golf-1-framed.jpg", "room": null}, {"h": "flowers", "t": "FLOWERS", "size": "24 x 36", "frame": true, "print": "img/flowers-print.jpg", "land": false, "framed": "img/flowers-framed.jpg", "room": null}, {"h": "beach-golf", "t": "Beach Golf", "size": "24 x 36", "frame": true, "print": "img/beach-golf-print.jpg", "land": false, "framed": "img/beach-golf-framed.jpg", "room": null}, {"h": "good-ol-days", "t": "Good Ol' Days", "size": "24 x 36", "frame": true, "print": "img/good-ol-days-print.jpg", "land": false, "framed": "img/good-ol-days-framed.jpg", "room": "img/good-ol-days-room.jpg"}, {"h": "golfing", "t": "Golfing", "size": "24 x 36", "frame": true, "print": "img/golfing-print.jpg", "land": false, "framed": "img/golfing-framed.jpg", "room": null}, {"h": "phoenix-golf", "t": "Phoenix Golf", "size": "24 x 36", "frame": true, "print": "img/phoenix-golf-print.jpg", "land": false, "framed": "img/phoenix-golf-framed.jpg", "room": null}, {"h": "atlanta-golf", "t": "Atlanta Golf", "size": "24 x 36", "frame": true, "print": "img/atlanta-golf-print.jpg", "land": false, "framed": "img/atlanta-golf-framed.jpg", "room": null}, {"h": "tigers", "t": "Tigers", "size": "24 x 36", "frame": true, "print": "img/tigers-print.jpg", "land": false, "framed": "img/tigers-framed.jpg", "room": null}, {"h": "c-g-b", "t": "C.G.B.", "size": "24 x 36", "frame": true, "print": "img/c-g-b-print.jpg", "land": false, "framed": "img/c-g-b-framed.jpg", "room": null}, {"h": "the-couple", "t": "The Couple", "size": "18 x 24", "frame": false, "print": "img/the-couple-print.jpg", "land": false, "framed": null, "room": null}, {"h": "1908-patent", "t": "1908 Patent", "size": "24 x 36", "frame": true, "print": "img/1908-patent-print.jpg", "land": false, "framed": "img/1908-patent-framed.jpg", "room": null}, {"h": "sketches", "t": "Sketches", "size": "18 x 24", "frame": false, "print": "img/sketches-print.jpg", "land": false, "framed": null, "room": null}];
+const N = ART.length;
+const pad = n => String(n).padStart(2,'0');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOGO = 'img/logo-script-white.png';
+
+/* ---------- page builders ---------- */
+function cover(){
+  return `<div class="pg cover"><img class="script" src="${LOGO}" alt="Richmans">
+    <div class="rule"></div><div class="mono tag">Golf wall art</div>
+    <div class="mono hint">Open the book &rarr;</div>
+    <div class="mono count">${N} pieces &middot; richmanssport.com</div></div>`;
+}
+function intro(){
+  return `<div class="pg intro"><div class="mono" style="color:var(--mute)">Richmans Sport &middot; Atlanta</div>
+    <h1 class="anton">Celebrate<br>the beauty<br>of the game.</h1>
+    <p>Four friends from Atlanta making golf art we would hang in our own homes. Bold, a little loud, and made for the people who love the game.</p>
+    <div class="specs mono">
+      <div><span>Pieces</span><span>${N}</span></div>
+      <div><span>Size</span><span>24 &times; 36 in</span></div>
+      <div><span>Paper</span><span>Enhanced matte</span></div>
+      <div><span>Framed</span><span>Black wood, ready to hang</span></div>
+    </div>
+    <div class="foot mono"><span>The Art Book</span><span>01</span></div></div>`;
+}
+function toc(){
+  const cells = ART.map((a,i)=>`<button data-jump="${i}" aria-label="${esc(a.t)}"><div class="th"><img src="${a.print}" alt="" loading="lazy" decoding="async"></div><small>${pad(i+1)}</small></button>`).join('');
+  return `<div class="pg toc"><div class="mono" style="color:var(--mute)">Contents</div>
+    <h2 class="anton">The collection</h2><div class="grid">${cells}</div>
+    <div class="foot mono"><span>Tap any piece to jump</span><span>02</span></div></div>`;
+}
+function artPage(a,i){
+  return `<div class="pg art"><div class="frame"><img src="${a.print}" alt="${esc(a.t)} golf art print" data-lb="${i}" loading="lazy" decoding="async"></div>
+    <div class="mono num">No. ${pad(i+1)}</div><div class="mono zoom">Tap to enlarge</div></div>`;
+}
+function detailPage(a,i){
+  const views = [];
+  if (a.framed) views.push(`<button data-lb="${i}" data-view="framed"><div class="ph"><img src="${a.framed}" alt="${esc(a.t)} framed" loading="lazy" decoding="async"></div><span class="mono">Framed</span></button>`);
+  if (a.room) views.push(`<button data-lb="${i}" data-view="room"><div class="ph"><img class="cover-fit" src="${a.room}" alt="${esc(a.t)} on the wall" loading="lazy" decoding="async"></div><span class="mono">On the wall</span></button>`);
+  return `<div class="pg detail"><div class="mono eyebrow">No. ${pad(i+1)} / ${pad(N)}</div>
+    <h2 class="anton">${esc(a.t)}</h2>
+    <div class="specs mono">
+      <div><span>Size</span><span>${a.size.replace(' x ',' &times; ')} in</span></div>
+      <div><span>Formats</span><span>${a.frame ? 'Print or framed' : 'Print'}</span></div>
+      <div><span>Paper</span><span>Enhanced matte</span></div>
+      ${a.frame ? '<div><span>Frame</span><span>Black wood, ready to hang</span></div>' : ''}
+    </div>
+    <div class="views">${views.join('')}</div>
+    <div class="foot mono"><span>richmanssport.com</span><span>${pad(3+2*i+1)}</span></div></div>`;
+}
+function contact(){
+  return `<div class="pg contact"><div class="mono" style="color:var(--mute)">Wholesale</div>
+    <h2 class="anton">Let's put<br>it on<br>your wall.</h2>
+    <p>Every piece in this book is available for wholesale. Tell us which ones you like and we will send over everything you need.</p>
+    <div class="lines mono">
+      <a href="mailto:bin@richmanssport.com?subject=Richmans%20art%20wholesale"><span>Email</span><span>bin@richmanssport.com</span></a>
+      <a href="https://richmanssport.com/collections/golf-wall-art-prints-posters" target="_blank" rel="noopener"><span>Shop</span><span>richmanssport.com</span></a>
+      <div><span>Contact</span><span>Bin, Founder</span></div>
+    </div>
+    <div class="foot mono"><span>The Art Book</span><span>${pad(3+2*N)}</span></div></div>`;
+}
+function wall(){
+  const cells = ART.map(a=>`<img src="${a.print}" alt="" loading="lazy" decoding="async">`).join('');
+  return `<div class="pg wall"><div class="grid">${cells}</div><div class="foot mono"><span>${N} pieces</span><span>${pad(4+2*N)}</span></div></div>`;
+}
+function back(){
+  return `<div class="pg backc"><img class="script" src="${LOGO}" alt="Richmans">
+    <div class="mono" style="color:#cfcbc3">Celebrate the beauty of the game</div>
+    <div class="mono site">richmanssport.com</div></div>`;
+}
+
+/* pages: 0 cover, 1 intro, 2 contents, art i -> 3+2i (left) / 4+2i (right), then contact, wall, back cover */
+const pages = [ {h:cover(),dark:1}, {h:intro()}, {h:toc()} ];
+ART.forEach((a,i)=>{ pages.push({h:artPage(a,i), art:i}); pages.push({h:detailPage(a,i), art:i}); });
+pages.push({h:contact()}, {h:wall()}, {h:back(),dark:1});
+const S = pages.length/2;   // sheets
+
+const book = document.getElementById('book');
+const sheets = [];
+for (let k=0;k<S;k++){
+  const s = document.createElement('div'); s.className='sheet';
+  const f = pages[2*k], b = pages[2*k+1];
+  s.innerHTML = `<div class="face front${f.dark?' dark':''}">${f.h}</div><div class="face back${b.dark?' dark':''}">${b.h}</div>`;
+  book.appendChild(s); sheets.push(s);
+}
+
+/* ---------- state ---------- */
+let f = 0;              // sheets flipped
+let side = 'R';         // mobile: which half is in view
+let mobile = false, busy = 0;
+const root = document.documentElement;
+
+function layout(){
+  const vw = innerWidth, vh = innerHeight;
+  mobile = vw < 760;
+  document.body.classList.toggle('mobile', mobile);
+  let ph, pw;
+  if (mobile){
+    pw = Math.min(vw - 24, (vh - 120) * 0.7); ph = pw / 0.7;
+  } else {
+    ph = Math.min(vh - 150, 820); pw = ph * 0.7;
+    if (pw*2 > vw - 170){ pw = (vw - 170)/2; ph = pw/0.7; }
+  }
+  root.style.setProperty('--pw', Math.round(pw)+'px');
+  root.style.setProperty('--ph', Math.round(ph)+'px');
+  if (!mobile && f>0 && f<S) side='R';
+  render(true);
+}
+
+function zs(){
+  sheets.forEach((s,k)=>{ s.style.zIndex = k < f ? k+1 : S*2 - k; });
+}
+function render(instant){
+  if (instant){ book.style.transition='none'; sheets.forEach(s=>s.style.transition='none'); }
+  sheets.forEach((s,k)=> s.classList.toggle('flipped', k < f));
+  zs();
+  const pw = parseFloat(getComputedStyle(root).getPropertyValue('--pw'));
+  let x;
+  if (mobile){ x = side==='R' ? -pw : 0; }
+  else { x = f===0 ? -pw/2 : (f===S ? pw/2 : 0); }
+  book.style.transform = `translateX(${x}px)`;
+  if (instant){ book.offsetWidth; book.style.transition=''; sheets.forEach(s=>s.style.transition=''); }
+  status();
+}
+
+function visiblePages(){
+  if (mobile) return side==='R' ? [2*f] : [2*f-1];
+  if (f===0) return [0];
+  if (f===S) return [2*S-1];
+  return [2*f-1, 2*f];
+}
+function status(){
+  const vp = visiblePages();
+  const p = pages[vp[vp.length-1]];
+  const pa = vp.map(i=>pages[i]).find(x=>x.art!==undefined);
+  let label;
+  if (pa) label = `<b>No. ${pad(pa.art+1)}</b>${esc(ART[pa.art].t)}`;
+  else if (vp[0]===0) label = 'The Art Book';
+  else if (vp.includes(1)||vp.includes(2)) label = 'Introduction';
+  else if (vp[vp.length-1] >= 2*S-3) label = 'Wholesale';
+  else label = '';
+  document.getElementById('now').innerHTML = label;
+  const total = mobile ? 2*S-1 : S;
+  const at = mobile ? (side==='R'? 2*f : 2*f-1) : f;
+  document.getElementById('progress').style.width = (at/(mobile?2*S-1:S)*100)+'%';
+  document.getElementById('prev').disabled = (f===0 && (side==='R'||!mobile));
+  document.getElementById('next').disabled = (f===S);
+}
+
+function turn(k, dir, dur){
+  const s = sheets[k];
+  s.style.zIndex = S*3;
+  if (dur) s.style.transitionDuration = dur+'ms';
+  s.classList.add('turning');
+  s.classList.toggle('flipped', dir>0);
+  busy++;
+  const ms = dur || parseFloat(getComputedStyle(root).getPropertyValue('--dur')) || 900;
+  setTimeout(()=>{ s.classList.remove('turning'); s.style.transitionDuration=''; busy--; zs(); }, ms+30);
+}
+
+function next(){
+  if (f>=S) return;
+  if (mobile){
+    if (side==='L'){ side='R'; render(); return; }
+    turn(f, +1); f++; side = 'L';
+  } else { turn(f, +1); f++; }
+  render();
+}
+function prev(){
+  if (mobile){
+    if (side==='R'){ if (f===0) return; side='L'; render(); return; }
+    f--; turn(f, -1); side='R'; render(); return;
+  }
+  if (f<=0) return;
+  f--; turn(f, -1); render();
+}
+function goTo(target, targetSide){
+  target = Math.max(0, Math.min(S, target));
+  const step = target > f ? 1 : -1;
+  const n = Math.abs(target - f);
+  const dur = 520, gap = Math.max(40, Math.min(110, 700/n));
+  let i = 0;
+  const go = () => {
+    if (f === target){ if (targetSide) side = targetSide; render(); return; }
+    if (step>0){ turn(f, +1, dur); f++; } else { f--; turn(f, -1, dur); }
+    side = mobile ? (step>0?'L':'R') : side;
+    render();
+    i++; setTimeout(go, gap);
+  };
+  go();
+}
+function jumpToArt(i){ goTo(i+2, 'L'); }   // art i sits on the back of sheet i+1
+
+/* ---------- input ---------- */
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+addEventListener('keydown', e=>{
+  if (lb.classList.contains('on')){
+    if (e.key==='Escape') closeLb();
+    return;
+  }
+  if (ov.classList.contains('on')){ if (e.key==='Escape') ov.classList.remove('on'); return; }
+  if (e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); next(); }
+  if (e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+  if (e.key==='Home') goTo(0); if (e.key==='End') goTo(S);
+});
+
+book.addEventListener('click', e=>{
+  const lbt = e.target.closest('[data-lb]');
+  if (lbt){ openLb(+lbt.dataset.lb, lbt.dataset.view||'print'); return; }
+  const j = e.target.closest('[data-jump]');
+  if (j){ jumpToArt(+j.dataset.jump); return; }
+  if (e.target.closest('a')) return;
+  const face = e.target.closest('.face');
+  if (!face) return;
+  if (face.classList.contains('front')) next(); else prev();
+});
+
+/* hover peek on desktop */
+book.addEventListener('mousemove', e=>{
+  if (mobile) return;
+  const r = book.getBoundingClientRect();
+  const x = e.clientX - r.left, w = r.width;
+  sheets.forEach(s=>s.classList.remove('peek'));
+  if (busy) return;
+  if (x > w*0.86 && f<S) sheets[f].classList.add('peek');
+  else if (x < w*0.14 && f>0) sheets[f-1].classList.add('peek');
+});
+book.addEventListener('mouseleave', ()=>sheets.forEach(s=>s.classList.remove('peek')));
+
+/* swipe */
+let sx=null, sy=null;
+const stage = document.getElementById('stage');
+stage.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if (sx===null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){
+    document.getElementById('hintSwipe').style.display='none';
+    dx < 0 ? next() : prev();
+  }
+}, {passive:true});
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+function openLb(i, view){
+  const a = ART[i];
+  const views = [['print','Print',a.print]];
+  if (a.framed) views.push(['framed','Framed',a.framed]);
+  if (a.room) views.push(['room','On the wall',a.room]);
+  document.getElementById('lbTitle').textContent = `No. ${pad(i+1)}  ${a.t}`;
+  const tabs = document.getElementById('lbTabs');
+  tabs.innerHTML = views.map(v=>`<button class="pill" data-src="${v[2]}" data-v="${v[0]}">${v[1]}</button>`).join('');
+  const pick = v => { const b = tabs.querySelector(`[data-v="${v}"]`) || tabs.firstChild;
+    tabs.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on', x===b)); lbImg.src = b.dataset.src; lbImg.alt = `${a.t} ${b.textContent}`; };
+  tabs.onclick = e => { const b = e.target.closest('[data-v]'); if (b) pick(b.dataset.v); };
+  pick(view);
+  lb.classList.add('on');
+}
+function closeLb(){ lb.classList.remove('on'); }
+document.getElementById('lbX').onclick = closeLb;
+lb.addEventListener('click', e=>{ if (e.target===lb || e.target.classList.contains('big')) closeLb(); });
+
+/* ---------- contents overlay ---------- */
+const ov = document.getElementById('ov');
+document.getElementById('ovGrid').innerHTML = ART.map((a,i)=>`<button data-j="${i}"><div class="th"><img src="${a.print}" alt="" loading="lazy" decoding="async"></div><span>${pad(i+1)} ${esc(a.t)}</span></button>`).join('');
+document.getElementById('btnToc').onclick = ()=> ov.classList.add('on');
+document.getElementById('ovX').onclick = ()=> ov.classList.remove('on');
+document.getElementById('ovGrid').onclick = e=>{ const b=e.target.closest('[data-j]'); if(!b) return; ov.classList.remove('on'); setTimeout(()=>jumpToArt(+b.dataset.j), 60); };
+
+/* ---------- full screen ---------- */
+const fsBtn = document.getElementById('btnFs');
+if (!document.fullscreenEnabled) fsBtn.style.display='none';
+fsBtn.onclick = ()=> document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
+document.addEventListener('fullscreenchange', ()=> fsBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+
+addEventListener('resize', ()=>{ clearTimeout(window._rt); window._rt = setTimeout(layout, 120); });
+layout();
+</script>
+</body>
+</html>
